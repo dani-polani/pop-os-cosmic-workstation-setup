@@ -1,0 +1,12 @@
+[Unit]
+Description=Hot corner for COSMIC (waycorner)
+After=cosmic-session.target
+BindsTo=cosmic-session.target
+
+[Service]
+ExecStart=%h/.local/bin/waycorner
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=cosmic-session.target

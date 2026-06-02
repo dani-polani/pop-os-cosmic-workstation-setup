@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TARGET="${1:-}"
+CONFIG="${HOME}/.config/cosmic/com.system76.CosmicComp/v1/xkb_config"
+
+declare -A MAP=(
+    [us]='us,ru,il'
+    [ru]='ru,us,il'
+    [il]='il,us,ru'
+)
+
+if [[ -z "${MAP[$TARGET]:-}" ]]; then
+    echo "Usage: cosmic-set-layout {us|ru|il}" >&2
+    exit 1
+fi
+
+python3 - <<PY
+from pathlib import Path
+import re
+
+config = Path("${CONFIG}")
+text = config.read_text()
+new_layout = "${MAP[$TARGET]}"
+text = re.sub(r'layout:\s*"[^"]*"', f'layout: "{new_layout}"', text, count=1)
+config.write_text(text)
+PY
+
+"${HOME}/.local/bin/layout-osd.sh" "${TARGET}" &

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Merge this block into ~/.config/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom
+# Replace @USER@ with your Linux username before use.
+
+(
+    modifiers: [Super],
+    key: "space",
+): Spawn("/home/@USER@/.local/bin/switch-layout-with-osd.sh"),

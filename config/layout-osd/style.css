@@ -1,0 +1,14 @@
+window {
+    background-color: transparent;
+}
+
+.osd-badge {
+    background-color: alpha(black, 0.78);
+    border-radius: 12px;
+}
+
+.osd-badge label {
+    color: white;
+    font-size: 22px;
+    font-weight: 600;
+}

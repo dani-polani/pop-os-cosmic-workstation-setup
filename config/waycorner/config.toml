@@ -1,0 +1,6 @@
+[main-monitor]
+enter_command = ["cosmic-workspaces"]
+locations = ["top_left"]
+size = 10
+margin = 20
+timeout_ms = 0
