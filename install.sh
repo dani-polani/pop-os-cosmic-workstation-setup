@@ -7,7 +7,7 @@ WAYCORNER_URL="https://github.com/AndreasBackx/waycorner/releases/download/${WAY
 
 echo "==> Installing scripts to ~/.local/bin"
 install -d "${HOME}/.local/bin"
-install -m 755 "${ROOT}/scripts/"*.sh "${ROOT}/scripts/cosmic-set-layout" "${ROOT}/scripts/layout-osd.py" "${HOME}/.local/bin/"
+install -m 755 "${ROOT}/scripts/"*.sh "${ROOT}/scripts/cosmic-set-layout" "${ROOT}/scripts/keyd-layout-switch" "${ROOT}/scripts/layout-osd.py" "${HOME}/.local/bin/"
 
 echo "==> Installing waycorner binary"
 curl -fsSL -o "${HOME}/.local/bin/waycorner" "${WAYCORNER_URL}"
@@ -19,7 +19,9 @@ install -m 644 "${ROOT}/config/waycorner/config.toml" "${HOME}/.config/waycorner
 install -m 644 "${ROOT}/config/layout-osd/style.css" "${HOME}/.config/layout-osd/style.css"
 
 USER_NAME="$(id -un)"
-sed "s/@USER@/${USER_NAME}/g" "${ROOT}/config/keyd/default.conf" > "${HOME}/.local/share/keyd/default.conf"
+# keyd config is user-agnostic — it calls the keyd-layout-switch wrapper, which
+# resolves the active session user at runtime. No per-user substitution needed.
+install -m 644 "${ROOT}/config/keyd/default.conf" "${HOME}/.local/share/keyd/default.conf"
 
 install -d "${HOME}/.config/systemd/user"
 install -m 644 "${ROOT}/systemd/waycorner.service" "${HOME}/.config/systemd/user/waycorner.service"

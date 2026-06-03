@@ -9,6 +9,7 @@ fi
 
 KEYD_SRC="${KEYD_SRC:-${USER_HOME}/.cache/keyd-build}"
 KEYD_CONF_SRC="${USER_HOME}/.local/share/keyd/default.conf"
+KEYD_WRAPPER_SRC="${USER_HOME}/.local/bin/keyd-layout-switch"
 
 if [[ "${EUID}" -ne 0 ]]; then
     echo "Run with sudo: sudo ${USER_HOME}/.local/bin/install-keyd-layout-switch" >&2
@@ -17,6 +18,11 @@ fi
 
 if [[ ! -f "${KEYD_CONF_SRC}" ]]; then
     echo "Missing keyd config: ${KEYD_CONF_SRC}" >&2
+    exit 1
+fi
+
+if [[ ! -x "${KEYD_WRAPPER_SRC}" ]]; then
+    echo "Missing keyd-layout-switch wrapper: ${KEYD_WRAPPER_SRC} (run ./install.sh first)" >&2
     exit 1
 fi
 
@@ -32,6 +38,9 @@ if [[ ! -x /usr/local/bin/keyd ]]; then
     echo "Installing keyd..." >&2
     make -C "${KEYD_SRC}" install
 fi
+
+echo "Installing keyd-layout-switch wrapper to /usr/local/bin..." >&2
+install -m 755 "${KEYD_WRAPPER_SRC}" /usr/local/bin/keyd-layout-switch
 
 install -d /etc/keyd
 install -m 644 "${KEYD_CONF_SRC}" /etc/keyd/default.conf
