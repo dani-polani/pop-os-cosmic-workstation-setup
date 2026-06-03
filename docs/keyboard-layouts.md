@@ -41,9 +41,15 @@ Add input sources in **COSMIC Settings → Input devices → Keyboard → Input 
 
 ## keyd configuration
 
-Template: `config/keyd/default.conf`
+Config: `config/keyd/default.conf`
 
-The install script substitutes your username into `runuser -u USER -- ...` commands so keyd (running as root) updates your user config safely.
+keyd is a system-wide daemon, so one `/etc/keyd/default.conf` serves every user
+on the machine. The config calls the `keyd-layout-switch` wrapper, which resolves
+the **currently active seat0 session user** at runtime and runs `cosmic-set-layout`
+as them (with the right `XDG_RUNTIME_DIR` / `WAYLAND_DISPLAY` / D-Bus env). This
+means Caps+1/2/3 works in whichever profile is logged in — handy on machines with
+more than one user profile, where a hardcoded `runuser -u <name>` would only ever
+switch one profile's layout.
 
 Install keyd (builds from source, no cargo — keyd is C):
 

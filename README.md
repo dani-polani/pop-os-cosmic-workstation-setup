@@ -64,6 +64,7 @@ Replace `YOUR_USER` with your username. Log out/in if the shortcut does not appl
 ~/.local/bin/
   waycorner
   cosmic-set-layout
+  keyd-layout-switch              # copied to /usr/local/bin by install script
   switch-layout-with-osd.sh
   layout-osd.sh
   layout-osd.py

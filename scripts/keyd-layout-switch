@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# keyd-layout-switch — run cosmic-set-layout for the CURRENTLY ACTIVE graphical
+# session user. Invoked by keyd (running as root) for Caps+1/2/3.
+#
+# keyd is a system-wide daemon, so a single /etc/keyd/default.conf serves every
+# user on the machine. Hardcoding `runuser -u <name>` only switches the layout
+# for one profile. This wrapper resolves the active seat0 user dynamically, so
+# Caps+1/2/3 works in whichever profile is logged in (multi-profile boxes).
+set -euo pipefail
+
+target="${1:-}"
+[[ -z "$target" ]] && exit 1
+
+# Find the active (seat0) user-class session and its owner.
+user="" uid=""
+for sid in $(loginctl list-sessions --no-legend | awk '{print $1}'); do
+    [[ "$(loginctl show-session "$sid" -p Active --value 2>/dev/null)" == "yes" ]] || continue
+    [[ "$(loginctl show-session "$sid" -p Class  --value 2>/dev/null)" == "user" ]] || continue
+    user="$(loginctl show-session "$sid" -p Name --value 2>/dev/null)"
+    uid="$(loginctl show-session "$sid" -p User --value 2>/dev/null)"
+    break
+done
+[[ -z "$user" || -z "$uid" ]] && exit 0
+
+rt="/run/user/${uid}"
+
+# Detect the Wayland display socket (fall back to wayland-1).
+wl="wayland-1"
+for s in "$rt"/wayland-*; do
+    [[ -S "$s" ]] || continue
+    wl="$(basename "$s")"
+    break
+done
+
+bin="$(getent passwd "$user" | cut -d: -f6)/.local/bin/cosmic-set-layout"
+[[ -x "$bin" ]] || exit 0
+
+exec runuser -u "$user" -- env \
+    XDG_RUNTIME_DIR="$rt" \
+    WAYLAND_DISPLAY="$wl" \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=${rt}/bus" \
+    "$bin" "$target"
